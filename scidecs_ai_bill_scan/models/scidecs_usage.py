@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 
 from markupsafe import Markup
 
-from odoo import api, fields, models, release
+from odoo import _, api, fields, models, release
 from odoo.exceptions import UserError
 from odoo.tools import config
 
@@ -302,20 +302,20 @@ class ScidecsUsage(models.AbstractModel):
         parts = []
         if open_:
             parts.append(Markup("<b>%s</b>") % (
-                self.env._("Critical bug fixes are waiting for this database.") if critical
-                else self.env._("Important fixes are waiting for this database.")))
+                _("Critical bug fixes are waiting for this database.") if critical
+                else _("Important fixes are waiting for this database.")))
             items = Markup("").join(
                 Markup("<li><b>%s</b> (%s %s)%s</li>") % (
-                    a.get("title"), self.env._("fixed in"), a.get("fixed_in"),
-                    Markup(" <a href='%s' target='_blank' rel='noopener'>%s</a>") % (a["url"], self.env._("details"))
+                    a.get("title"), _("fixed in"), a.get("fixed_in"),
+                    Markup(" <a href='%s' target='_blank' rel='noopener'>%s</a>") % (a["url"], _("details"))
                     if a.get("url") else "")
                 for a in open_)
             parts.append(Markup("<ul class='mb-1'>%s</ul>") % items)
-        version_line = self.env._("Installed: %(installed)s. Latest: %(latest)s.", installed=installed, latest=latest or "-")
+        version_line = _("Installed: %(installed)s. Latest: %(latest)s.", installed=installed, latest=latest or "-")
         parts.append(Markup("<div>%s %s</div>") % (version_line, self._param("update_note") or ""))
         if url:
             parts.append(Markup("<div><a href='%s' target='_blank' rel='noopener'>%s</a> %s</div>") % (
-                url, self.env._("Download the update"), self.env._("then upgrade the module in Apps and restart Odoo.")))
+                url, _("Download the update"), _("then upgrade the module in Apps and restart Odoo.")))
         css = "alert-danger" if critical else "alert-warning"
         return Markup("<div class='alert %s mb-0' role='alert'>%s</div>") % (css, Markup("").join(parts))
 
@@ -358,9 +358,9 @@ class ScidecsUsageSettings(models.TransientModel):
         email = (self.contact_email or "").strip()
         phone = (self.contact_phone or "").strip()
         if email and not EMAIL_RE.match(email):
-            raise UserError(self.env._("Enter a valid email address for update alerts."))
+            raise UserError(_("Enter a valid email address for update alerts."))
         if phone and len(re.sub(r"\D", "", phone)) < 7:
-            raise UserError(self.env._("Enter a valid phone number for update alerts, with country code."))
+            raise UserError(_("Enter a valid phone number for update alerts, with country code."))
         usage = self.env["ai.bill.usage"]
         usage._set("usage_reporting", self.usage_reporting)
         usage._set("contact_name", (self.contact_name or "").strip())

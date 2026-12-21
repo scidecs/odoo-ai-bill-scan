@@ -8,7 +8,7 @@
             <xpath expr="//header" position="inside">
                 <button name="action_ai_bill_scan" type="object" string="Scan with AI" icon="fa-magic"
                         groups="account.group_account_invoice"
-                        invisible="state != 'draft' or move_type not in ('in_invoice', 'in_refund') or invoice_line_ids"/>
+                        attrs="{'invisible': ['|', '|', ('state', '!=', 'draft'), ('move_type', 'not in', ['in_invoice', 'in_refund']), ('invoice_line_ids', '!=', [])]}"/>
             </xpath>
         </field>
     </record>

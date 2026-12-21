@@ -9,14 +9,14 @@
                     your provider bills you for its use. Scidecs never sees your bills or your key.</p>
                 <group string="AI model">
                     <field name="provider" widget="radio"/>
-                    <field name="api_key" password="True" invisible="provider == 'openai_compatible'"/>
-                    <field name="api_key" password="True" string="API key (optional)" invisible="provider != 'openai_compatible'"/>
-                    <field name="base_url" invisible="provider not in ('openai_compatible', 'openai')" placeholder="http://localhost:11434/v1"/>
+                    <field name="api_key" password="True" attrs="{'invisible': [('provider', '=', 'openai_compatible')]}"/>
+                    <field name="api_key" password="True" string="API key (optional)" attrs="{'invisible': [('provider', '!=', 'openai_compatible')]}"/>
+                    <field name="base_url" attrs="{'invisible': [('provider', 'not in', ['openai_compatible', 'openai'])]}" placeholder="http://localhost:11434/v1"/>
                     <field name="model" placeholder="Default of the provider"/>
                     <field name="default_model_hint" string="Default model" readonly="1"/>
-                    <field name="effort" invisible="provider != 'anthropic'"/>
+                    <field name="effort" attrs="{'invisible': [('provider', '!=', 'anthropic')]}"/>
                 </group>
-                <div class="alert alert-success" role="status" invisible="not test_result"><field name="test_result" nolabel="1"/></div>
+                <div class="alert alert-success" role="status" attrs="{'invisible': [('test_result', '=', False)]}"><field name="test_result" nolabel="1"/></div>
                 <group string="Bills">
                     <field name="journal_id" options="{'no_create': True}"/>
                     <field name="create_vendors"/>

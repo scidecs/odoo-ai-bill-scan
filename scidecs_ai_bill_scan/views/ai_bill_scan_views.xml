@@ -26,22 +26,22 @@
         <field name="arch" type="xml">
             <form string="AI Scan">
                 <header>
-                    <button name="action_scan" type="object" string="Read with AI" class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_create_bill" type="object" string="Create Bill" class="btn-primary" invisible="state != 'scanned'"/>
-                    <button name="action_create_anyway" type="object" string="Create Anyway" invisible="state != 'duplicate'"
+                    <button name="action_scan" type="object" string="Read with AI" class="btn-primary" attrs="{'invisible': [('state', '!=', 'draft')]}"/>
+                    <button name="action_create_bill" type="object" string="Create Bill" class="btn-primary" attrs="{'invisible': [('state', '!=', 'scanned')]}"/>
+                    <button name="action_create_anyway" type="object" string="Create Anyway" attrs="{'invisible': [('state', '!=', 'duplicate')]}"
                             confirm="This vendor already has a bill with this number. Create another one?"/>
-                    <button name="action_retry" type="object" string="Try Again" invisible="state != 'error'"/>
+                    <button name="action_retry" type="object" string="Try Again" attrs="{'invisible': [('state', '!=', 'error')]}"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,scanned,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_bill" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not move_id and not duplicate_move_id">
+                        <button name="action_open_bill" type="object" class="oe_stat_button" icon="fa-file-text-o" attrs="{'invisible': [('move_id', '=', False), ('duplicate_move_id', '=', False)]}">
                             <span>Open Bill</span>
                         </button>
                     </div>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
-                    <div class="alert alert-danger" role="alert" invisible="not error"><field name="error" nolabel="1"/></div>
-                    <div class="alert alert-warning" role="status" invisible="not warnings"><field name="warnings" nolabel="1"/></div>
+                    <div class="alert alert-danger" role="alert" attrs="{'invisible': [('error', '=', False)]}"><field name="error" nolabel="1"/></div>
+                    <div class="alert alert-warning" role="status" attrs="{'invisible': [('warnings', '=', False)]}"><field name="warnings" nolabel="1"/></div>
                     <group>
                         <group>
                             <field name="attachment_id"/>
@@ -55,7 +55,7 @@
                             <field name="amount_total"/>
                             <field name="currency_code"/>
                             <field name="move_id" readonly="1"/>
-                            <field name="duplicate_move_id" readonly="1" invisible="not duplicate_move_id"/>
+                            <field name="duplicate_move_id" readonly="1" attrs="{'invisible': [('duplicate_move_id', '=', False)]}"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="provider"/>
                         </group>

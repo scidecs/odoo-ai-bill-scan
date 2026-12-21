@@ -17,7 +17,7 @@
         <field name="model">ai.bill.usage.settings</field>
         <field name="arch" type="xml">
             <form string="Updates &amp; Alerts">
-                <div invisible="not notice" class="mb-3">
+                <div attrs="{'invisible': [('notice', '=', False)]}" class="mb-3">
                     <field name="notice" nolabel="1"/>
                 </div>
                 <p class="text-muted">
