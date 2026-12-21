@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+- Gemini: the default model is now `gemini-3.5-flash-lite`. Google no longer offers `gemini-2.5-flash` to new API keys, so scans with the old default failed with HTTP 404. Checked with a live Gemini key on Odoo 17: connection test, PDF bill, phone photo, product description and email reply.
+
 ## 1.0.0 (December 2026)
 
 First release for Odoo 16, 17 and 18.

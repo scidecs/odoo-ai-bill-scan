@@ -31,7 +31,7 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generat
 DEFAULT_MODELS = {
     "anthropic": "claude-opus-5-5",
     "openai": "gpt-4.1-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "openai_compatible": "llama3.2-vision",
 }
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/webp", "image/gif")
