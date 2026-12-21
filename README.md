@@ -42,7 +42,7 @@ Every scan is kept under **Vendors › AI Scans** with what the AI read, the out
 |---|---|---|
 | Anthropic Claude | `claude-opus-5-5` | Messages API, PDF and image input, JSON-schema output, adaptive effort (low / medium / high). `claude-sonnet-5-5` or `claude-haiku-5-5` cost less. |
 | OpenAI | `gpt-4.1-mini` | Chat Completions with PDF / image input and strict JSON schema. Optional custom base address. |
-| Google Gemini | `gemini-2.5-flash` | `generateContent` with inline PDF / image, JSON output. |
+| Google Gemini | `gemini-3.5-flash-lite` | `generateContent` with inline PDF / image, JSON output. |
 | Local or other | `llama3.2-vision` | Any OpenAI-compatible server (Ollama `http://localhost:11434/v1`, LM Studio, vLLM, OpenRouter). PDFs are sent as their text layer; scanned PDFs need a photo instead. |
 
 Change the model in the settings at any time. Documents go from Odoo directly to the provider; Scidecs never receives them.
