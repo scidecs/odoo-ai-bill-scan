@@ -3,6 +3,7 @@ name: CI
 # Every pull request and push to a release branch must pass these checks
 # before it is merged or picked up by the Odoo Apps Store scan.
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: ["16.0", "17.0", "18.0", "main"]
