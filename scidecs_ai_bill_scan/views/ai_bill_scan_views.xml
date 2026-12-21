@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_bill_scan_tree" model="ir.ui.view">
+        <field name="name">ai.bill.scan.tree</field>
+        <field name="model">ai.bill.scan</field>
+        <field name="arch" type="xml">
+            <tree string="AI Scans" decoration-danger="state == 'error'" decoration-warning="state == 'duplicate'" decoration-muted="state == 'done'">
+                <field name="create_date" string="Scanned on"/>
+                <field name="attachment_id"/>
+                <field name="vendor_name"/>
+                <field name="vendor_gstin"/>
+                <field name="bill_number"/>
+                <field name="bill_date"/>
+                <field name="amount_total"/>
+                <field name="currency_code"/>
+                <field name="move_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'error'" decoration-warning="state == 'duplicate'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_ai_bill_scan_form" model="ir.ui.view">
+        <field name="name">ai.bill.scan.form</field>
+        <field name="model">ai.bill.scan</field>
+        <field name="arch" type="xml">
+            <form string="AI Scan">
+                <header>
+                    <button name="action_scan" type="object" string="Read with AI" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_bill" type="object" string="Create Bill" class="btn-primary" invisible="state != 'scanned'"/>
+                    <button name="action_create_anyway" type="object" string="Create Anyway" invisible="state != 'duplicate'"
+                            confirm="This vendor already has a bill with this number. Create another one?"/>
+                    <button name="action_retry" type="object" string="Try Again" invisible="state != 'error'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scanned,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bill" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not move_id and not duplicate_move_id">
+                            <span>Open Bill</span>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-danger" role="alert" invisible="not error"><field name="error" nolabel="1"/></div>
+                    <div class="alert alert-warning" role="status" invisible="not warnings"><field name="warnings" nolabel="1"/></div>
+                    <group>
+                        <group>
+                            <field name="attachment_id"/>
+                            <field name="vendor_name"/>
+                            <field name="vendor_gstin"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="bill_number"/>
+                            <field name="bill_date"/>
+                            <field name="amount_total"/>
+                            <field name="currency_code"/>
+                            <field name="move_id" readonly="1"/>
+                            <field name="duplicate_move_id" readonly="1" invisible="not duplicate_move_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="provider"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="What the AI read" name="preview">
+                            <field name="preview_html" nolabel="1"/>
+                        </page>
+                        <page string="Raw data" name="raw" groups="base.group_no_one">
+                            <field name="extracted_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ai_bill_scan_search" model="ir.ui.view">
+        <field name="name">ai.bill.scan.search</field>
+        <field name="model">ai.bill.scan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="vendor_name"/>
+                <field name="bill_number"/>
+                <field name="vendor_gstin"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'error')]"/>
+                <filter name="duplicate" string="Duplicates" domain="[('state', '=', 'duplicate')]"/>
+                <filter name="to_review" string="Read, no bill yet" domain="[('state', '=', 'scanned')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ai_bill_scan" model="ir.actions.act_window">
+        <field name="name">AI Scans</field>
+        <field name="res_model">ai.bill.scan</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload your first vendor bill</p>
+            <p>Use Vendors &gt; AI Bill Scan to upload PDFs or photos of bills. The AI reads them and creates draft bills.</p>
+        </field>
+    </record>
+</odoo>

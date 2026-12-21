@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_bill_settings_form" model="ir.ui.view">
+        <field name="name">ai.bill.settings.form</field>
+        <field name="model">ai.bill.settings</field>
+        <field name="arch" type="xml">
+            <form string="AI Bill Scan settings">
+                <p class="text-muted">Bring your own AI key. Documents go straight from your Odoo to the AI provider you choose;
+                    your provider bills you for its use. Scidecs never sees your bills or your key.</p>
+                <group string="AI model">
+                    <field name="provider" widget="radio"/>
+                    <field name="api_key" password="True" invisible="provider == 'openai_compatible'"/>
+                    <field name="api_key" password="True" string="API key (optional)" invisible="provider != 'openai_compatible'"/>
+                    <field name="base_url" invisible="provider not in ('openai_compatible', 'openai')" placeholder="http://localhost:11434/v1"/>
+                    <field name="model" placeholder="Default of the provider"/>
+                    <field name="default_model_hint" string="Default model" readonly="1"/>
+                    <field name="effort" invisible="provider != 'anthropic'"/>
+                </group>
+                <div class="alert alert-success" role="status" invisible="not test_result"><field name="test_result" nolabel="1"/></div>
+                <group string="Bills">
+                    <field name="journal_id" options="{'no_create': True}"/>
+                    <field name="create_vendors"/>
+                    <field name="block_duplicates"/>
+                </group>
+                <div class="alert alert-info mb-0" role="status">
+                    <b>Need help?</b> Scidecs builds this app and helps with Odoo set-up, GST and roll-outs:
+                    <a href="https://www.scidecs.com/contact?source=odoo-app-ai-bill-scan" target="_blank" rel="noopener">free first consultation</a>
+                    &#8226; <a href="https://wa.me/918095195951?text=Hi%20Scidecs%2C%20I%20am%20using%20AI%20Bill%20Scan%20for%20Odoo%20and%20need%20help%20with%20" target="_blank" rel="noopener">WhatsApp +91 80951 95951</a>
+                    &#8226; <a href="mailto:hello@scidecs.com">hello@scidecs.com</a>
+                </div>
+                <footer>
+                    <button name="action_save" string="Save" type="object" class="btn-primary"/>
+                    <button name="action_test" string="Save &amp; Test Connection" type="object" class="btn-secondary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ai_bill_settings" model="ir.actions.act_window">
+        <field name="name">AI Bill Scan Settings</field>
+        <field name="res_model">ai.bill.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

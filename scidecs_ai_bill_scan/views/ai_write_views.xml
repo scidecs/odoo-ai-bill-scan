@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_write_wizard_form" model="ir.ui.view">
+        <field name="name">ai.write.wizard.form</field>
+        <field name="model">ai.write.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Write with AI">
+                <group>
+                    <field name="instruction" placeholder="Optional: tone, length, what to stress"/>
+                    <field name="result" nolabel="1" colspan="2" placeholder="The AI text appears here. Edit it before applying."/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Use This Text" class="btn-primary"/>
+                    <button name="action_generate" type="object" string="Write Again" class="btn-secondary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="product_template_form_ai_write" model="ir.ui.view">
+        <field name="name">product.template.form.ai.write</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ai_write_description" type="object" class="oe_stat_button" icon="fa-magic">
+                    <span>Write with AI</span>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mail_compose_message_form_ai_draft" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.ai.draft</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='body']" position="before">
+                <div class="d-flex gap-2 mb-2 align-items-center w-100">
+                    <field name="ai_instruction" nolabel="1" class="flex-grow-1" placeholder="Draft with AI: what should the reply say? (optional)"/>
+                    <button name="action_ai_draft" type="object" string="Draft with AI" icon="fa-magic" class="btn-secondary text-nowrap"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

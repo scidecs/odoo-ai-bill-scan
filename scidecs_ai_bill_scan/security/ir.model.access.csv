@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_bill_scan_user,ai.bill.scan user,model_ai_bill_scan,account.group_account_invoice,1,1,1,0
+access_ai_bill_scan_manager,ai.bill.scan manager,model_ai_bill_scan,account.group_account_manager,1,1,1,1
+access_ai_bill_upload,ai.bill.upload,model_ai_bill_upload,account.group_account_invoice,1,1,1,1
+access_ai_bill_settings,ai.bill.settings,model_ai_bill_settings,base.group_system,1,1,1,1
+access_ai_write_wizard,ai.write.wizard,model_ai_write_wizard,base.group_user,1,1,1,1
+access_ai_bill_usage_settings,ai.bill.usage.settings,model_ai_bill_usage_settings,base.group_system,1,1,1,1

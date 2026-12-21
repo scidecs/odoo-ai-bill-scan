@@ -1,0 +1,64 @@
+name: CI
+
+# Every pull request and push to a release branch must pass these checks
+# before it is merged or picked up by the Odoo Apps Store scan.
+on:
+  pull_request:
+  push:
+    branches: ["16.0", "17.0", "18.0", "main"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Store and code checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Manifest, code, XML, store page and publication hygiene
+        run: python .github/store_checks.py scidecs_ai_bill_scan
+      - name: Series script keeps every view convertible
+        run: |
+          for s in 16 17 18; do
+            rm -rf /tmp/s$s && mkdir -p /tmp/s$s && cp -R scripts scidecs_ai_bill_scan /tmp/s$s/
+            python /tmp/s$s/scripts/set_series.py $s
+          done
+
+  odoo:
+    name: Odoo post-install tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Odoo series from the manifest
+        id: series
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import ast
+          s = open("scidecs_ai_bill_scan/__manifest__.py").read()
+          print("version=" + ast.literal_eval(s[s.index("{"):])["version"][:4])
+          PY
+      - name: Install the module and run its tests in the official Odoo ${{ steps.series.outputs.version }} image
+        run: |
+          mkdir -p addons && cp -R scidecs_ai_bill_scan addons/
+          # Odoo 16's accounting test base needs a chart of accounts installed.
+          extra=""; [ "${{ steps.series.outputs.version }}" = "16.0" ] && extra="l10n_generic_coa,"
+          docker run --rm --network host -e HOST=localhost -e USER=odoo -e PASSWORD=odoo \
+            -v "$PWD/addons:/mnt/extra-addons:ro" "odoo:${{ steps.series.outputs.version }}" \
+            odoo -d ci -i "${extra}scidecs_ai_bill_scan" --test-enable --test-tags /scidecs_ai_bill_scan \
+            --stop-after-init --log-level=test --without-demo=all --http-port=8099 2>&1 | tee odoo.log
+          grep -q "0 failed, 0 error(s) of" odoo.log
+          ! grep -q " 0 tests when loading" odoo.log

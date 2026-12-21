@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ai_bill_upload" name="AI Bill Scan" parent="account.menu_finance_payables"
+              action="action_ai_bill_upload" sequence="2" groups="account.group_account_invoice"/>
+    <menuitem id="menu_ai_bill_scans" name="AI Scans" parent="account.menu_finance_payables"
+              action="action_ai_bill_scan" sequence="3" groups="account.group_account_invoice"/>
+    <menuitem id="menu_ai_bill_config" name="AI Bill Scan" parent="account.menu_finance_configuration"
+              sequence="90" groups="base.group_system"/>
+    <menuitem id="menu_ai_bill_settings" name="Settings" parent="menu_ai_bill_config"
+              action="action_ai_bill_settings" sequence="1"/>
+</odoo>
