@@ -4,7 +4,7 @@
         <field name="name">ai.bill.scan.tree</field>
         <field name="model">ai.bill.scan</field>
         <field name="arch" type="xml">
-            <tree string="AI Scans" decoration-danger="state == 'error'" decoration-warning="state == 'duplicate'" decoration-muted="state == 'done'">
+            <list string="AI Scans" decoration-danger="state == 'error'" decoration-warning="state == 'duplicate'" decoration-muted="state == 'done'">
                 <field name="create_date" string="Scanned on"/>
                 <field name="attachment_id"/>
                 <field name="vendor_name"/>
@@ -16,7 +16,7 @@
                 <field name="move_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'error'" decoration-warning="state == 'duplicate'"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -98,7 +98,7 @@
     <record id="action_ai_bill_scan" model="ir.actions.act_window">
         <field name="name">AI Scans</field>
         <field name="res_model">ai.bill.scan</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Upload your first vendor bill</p>
             <p>Use Vendors &gt; AI Bill Scan to upload PDFs or photos of bills. The AI reads them and creates draft bills.</p>
