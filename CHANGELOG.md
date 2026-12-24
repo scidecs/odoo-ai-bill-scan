@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (24 December 2026)
+
+- **Update to-do:** when a newer version or a critical fix is out, each administrator gets one to-do per
+  version in Odoo's activity menu, with the download link and steps. It is removed after the upgrade.
+  Turning off alerts in Accounting > Configuration > AI Bill Scan > Updates & Alerts stops it.
+- Store page: the release notes name the current version.
+
 ## 1.0.1 (December 2026)
 
 - Gemini: the default model is now `gemini-3.5-flash-lite`. Google no longer offers `gemini-2.5-flash` to new API keys, so scans with the old default failed with HTTP 404. Checked with a live Gemini key on Odoo 17: connection test, PDF bill, phone photo, product description and email reply.
