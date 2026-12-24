@@ -56,7 +56,8 @@ Change the model in the settings at any time. Documents go from Odoo directly to
 
 The app checks once a day for updates and critical fixes and shows them in
 **Accounting › Configuration › AI Bill Scan › Updates & Alerts**, where you can register an optional
-email and phone for critical bug alerts. The daily report contains an install ID, the Odoo address,
+email and phone for critical bug alerts. From 1.0.2 each administrator also gets one to-do per new
+version, removed after the upgrade. The daily report contains an install ID, the Odoo address,
 company names and country, Odoo and app versions, user counts, the AI provider chosen (not the key)
 and the number of scans by outcome. Never bills, vendors, amounts, AI prompts or answers, or the API
 key. Turn it off on the same screen.
