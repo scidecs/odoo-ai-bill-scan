@@ -11,7 +11,7 @@
                     <field name="provider" widget="radio"/>
                     <field name="api_key" password="True" invisible="provider == 'openai_compatible'"/>
                     <field name="api_key" password="True" string="API key (optional)" invisible="provider != 'openai_compatible'"/>
-                    <field name="base_url" invisible="provider not in ('openai_compatible', 'openai')" placeholder="http://localhost:11434/v1"/>
+                    <field name="base_url" invisible="provider != 'openai_compatible'" placeholder="http://localhost:11434/v1"/>
                     <field name="model" placeholder="Default of the provider"/>
                     <field name="default_model_hint" string="Default model" readonly="1"/>
                     <field name="effort" invisible="provider != 'anthropic'"/>
