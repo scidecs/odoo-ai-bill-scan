@@ -4,9 +4,10 @@ import json
 import logging
 import re
 
+from lxml import etree
 from markupsafe import Markup, escape
 
-from odoo import api, fields, models
+from odoo import api, fields, models, release
 from odoo.exceptions import UserError, ValidationError
 
 from .ai_bill_settings import PROVIDERS
@@ -103,23 +104,32 @@ class AiBillScan(models.Model):
     state = fields.Selection(
         [("draft", "To scan"), ("scanned", "Read"), ("done", "Bill created"),
          ("duplicate", "Duplicate"), ("error", "Failed")],
-        default="draft", required=True, tracking=True)
+        string="Status", default="draft", required=True, tracking=True)
     move_id = fields.Many2one("account.move", "Vendor bill", ondelete="set null", tracking=True)
     duplicate_move_id = fields.Many2one("account.move", "Existing bill", ondelete="set null")
     partner_id = fields.Many2one("res.partner", "Vendor")
-    vendor_name = fields.Char()
+    vendor_name = fields.Char("Vendor name")
     vendor_gstin = fields.Char("Vendor GSTIN / VAT")
-    bill_number = fields.Char()
-    bill_date = fields.Date()
+    bill_number = fields.Char("Bill number")
+    bill_date = fields.Date("Bill date")
     amount_total = fields.Float("Total on bill")
     currency_code = fields.Char("Currency")
-    provider = fields.Selection(PROVIDERS, readonly=True)
+    provider = fields.Selection(PROVIDERS, string="AI provider", readonly=True)
     extracted_json = fields.Text("Data read by AI", readonly=True)
     preview_html = fields.Html("What the AI read", compute="_compute_preview_html", sanitize=True)
     warnings = fields.Text(readonly=True)
     error = fields.Text(readonly=True)
 
     # ------------------------------------------------------------------ display
+    @api.model
+    def _get_view(self, view_id=None, view_type="form", **options):
+        """Odoo 18 draws the message history from a <chatter/> tag; Odoo 16 and 17 use the div in the view."""
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == "form" and release.version_info[0] >= 18:
+            for node in arch.xpath("//div[@class='oe_chatter']"):
+                node.getparent().replace(node, etree.Element("chatter"))
+        return arch, view
+
     @api.depends("extracted_json")
     def _compute_preview_html(self):
         for rec in self:
@@ -376,7 +386,7 @@ class AiBillScan(models.Model):
             return
         if abs(abs(move.amount_total) - _num(total)) > 1.0:
             warnings.append(tr(self.env, "Total on the document is %(doc)s but the bill totals %(odoo)s. Check lines and taxes.",
-                               doc=total, odoo=move.amount_total))
+                               doc="{:,.2f}".format(_num(total)), odoo="{:,.2f}".format(move.amount_total)))
 
     def _attach_to(self, move):
         att = self.attachment_id.sudo()

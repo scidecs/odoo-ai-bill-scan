@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.3 (December 2026)
+
+- New store page that describes every feature, says which AI providers have been tried with the real
+  service and lists the limits.
+- Odoo 18: scans show their message history again. Before, a raw list of followers was shown instead.
+- Accounting > Configuration > AI Bill Scan > Updates & Alerts now shows the installed version and the
+  update notice when it opens. Both were empty before.
+- Clearer AI Scans screens: *Status* and *AI provider* labels, the full status in the list, and
+  thousands separators in the warning about different totals. GSTIN and currency are optional columns,
+  hidden at first.
+- The email window keeps its title after *Draft with AI*, and the settings say which purchase journal is
+  used when none is chosen.
+- After an install or upgrade from Apps, an administrator is asked once for an email or phone number
+  for update alerts. *Skip* sends no contact details and the question is not asked again. The daily
+  usage report is separate and can be turned off in Updates & Alerts.
+
 ## 1.0.2 (24 December 2026)
 
 - **Update to-do:** when a newer version or a critical fix is out, each administrator gets one to-do per
