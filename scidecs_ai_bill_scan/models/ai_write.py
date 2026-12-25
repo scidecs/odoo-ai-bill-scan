@@ -98,4 +98,5 @@ class MailComposeMessage(models.TransientModel):
         text = self.env["ai.bill.provider"]._complete(WRITER, prompt)
         self.body = plaintext2html(text)
         return {"type": "ir.actions.act_window", "res_model": self._name, "res_id": self.id,
-                "view_mode": "form", "target": "new", "context": self.env.context}
+                "view_mode": "form", "target": "new", "context": self.env.context,
+                "name": tr(self.env, "Compose Email")}
