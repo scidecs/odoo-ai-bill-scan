@@ -18,7 +18,7 @@
                 </group>
                 <div class="alert alert-success" role="status" attrs="{'invisible': [('test_result', '=', False)]}"><field name="test_result" nolabel="1"/></div>
                 <group string="Bills">
-                    <field name="journal_id" options="{'no_create': True}"/>
+                    <field name="journal_id" options="{'no_create': True}" placeholder="Default purchase journal"/>
                     <field name="create_vendors"/>
                     <field name="block_duplicates"/>
                 </group>

@@ -17,7 +17,7 @@ class AiBillSettings(models.TransientModel):
     _name = "ai.bill.settings"
     _description = "AI Bill Scan settings"
 
-    provider = fields.Selection(PROVIDERS, required=True, default=lambda s: get_param(s.env, "provider", "anthropic"))
+    provider = fields.Selection(PROVIDERS, string="AI provider", required=True, default=lambda s: get_param(s.env, "provider", "anthropic"))
     api_key = fields.Char("API key", default=lambda s: get_param(s.env, "api_key"))
     model = fields.Char(
         "Model", default=lambda s: get_param(s.env, "model"),
