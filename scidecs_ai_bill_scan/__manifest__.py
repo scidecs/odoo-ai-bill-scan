@@ -11,7 +11,7 @@ rate (CGST + SGST or IGST for Indian bills), the products by internal reference 
 duplicates and totals that do not match, and creates a draft vendor bill or credit note with the
 original attached. Nothing is posted automatically.
 """,
-    "version": "17.0.1.0.4",
+    "version": "17.0.1.0.5",
     "category": "Accounting/Accounting",
     "author": "Scidecs",
     "maintainer": "Scidecs",
