@@ -45,7 +45,7 @@ Every scan is kept under **Vendors › AI Scans** with what the AI read, the out
 | Google Gemini | `gemini-3.5-flash-lite` | `generateContent` with inline PDF / image, JSON output. |
 | Local or other | `llama3.2-vision` | Any OpenAI-compatible server (Ollama `http://localhost:11434/v1`, LM Studio, vLLM, OpenRouter). PDFs are sent as their text layer; scanned PDFs need a photo instead. |
 
-Change the model in the settings at any time. Documents go from Odoo directly to the provider; Scidecs never receives them.
+Change the model in the settings at any time. Documents go from Odoo directly to the provider; Scidecs never receives them. AI models make mistakes: review every draft before posting.
 
 ## Write with AI
 
@@ -57,7 +57,9 @@ Change the model in the settings at any time. Documents go from Odoo directly to
 The app checks once a day for updates and critical fixes and shows them in
 **Accounting › Configuration › AI Bill Scan › Updates & Alerts**, where you can register an optional
 email and phone for critical bug alerts. From 1.0.2 each administrator also gets one to-do per new
-version, removed after the upgrade. The daily report contains an install ID, the Odoo address,
+version, removed after the upgrade. From 1.0.3, after an install or upgrade from Apps, an
+administrator is asked once for an email or phone number for these alerts. *Skip* sends no contact
+details; the daily report still runs unless it is turned off. The daily report contains an install ID, the Odoo address,
 company names and country, Odoo and app versions, user counts, the AI provider chosen (not the key)
 and the number of scans by outcome. Never bills, vendors, amounts, AI prompts or answers, or the API
 key. Turn it off on the same screen.
@@ -65,7 +67,9 @@ key. Turn it off on the same screen.
 ## Development
 
 The source is written for Odoo 17. `python scripts/set_series.py 16|17|18` switches a checkout to a
-series (attrs for 16, `<list>` for 18, manifest version). Tests mock the AI services:
+series (attrs for 16, `<list>` for 18, manifest version). Tests mock the AI services
+(Claude, OpenAI and Gemini). Real calls have been made only to Gemini, on Odoo 17; Claude, OpenAI and
+local models have not been tried with the real service yet:
 
 ```
 odoo -d test -i scidecs_ai_bill_scan --test-enable --test-tags /scidecs_ai_bill_scan --stop-after-init

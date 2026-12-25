@@ -7,11 +7,11 @@
     "description": """
 Upload vendor bills (PDF, PNG, JPG, WEBP) or run the AI on a draft bill's attachment. The model
 reads the document; the app finds the vendor by GSTIN / VAT number or name, the purchase taxes by
-rate (CGST + SGST or IGST for Indian bills), the products by name or HSN code, warns about
+rate (CGST + SGST or IGST for Indian bills), the products by internal reference or exact name, warns about
 duplicates and totals that do not match, and creates a draft vendor bill or credit note with the
 original attached. Nothing is posted automatically.
 """,
-    "version": "17.0.1.0.2",
+    "version": "17.0.1.0.3",
     "category": "Accounting/Accounting",
     "author": "Scidecs",
     "maintainer": "Scidecs",
