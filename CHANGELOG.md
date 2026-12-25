@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.5 (December 2026)
+
+- **Security fix:** each AI provider now has its own saved key. Before, one key was shared, so after switching
+  provider without clearing the key, the old provider's key was sent to the new one, including a local or
+  other server.
+- Your saved key stays with the provider that is selected now. Switch provider in Settings and the key field
+  shows the key saved for that one, or is empty.
+- If you ever switched provider without changing the key, replace that key in the account of the provider it
+  came from.
+
 ## 1.0.4 (December 2026)
 
 - **Security fix for OpenAI users:** the *Server address* saved for a local or other server was also used
