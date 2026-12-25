@@ -85,7 +85,9 @@ class AiBillProvider(models.AbstractModel):
             "provider": provider,
             "api_key": get_param(self.env, "api_key"),
             "model": get_param(self.env, "model") or DEFAULT_MODELS.get(provider, ""),
-            "base_url": (get_param(self.env, "base_url") or "").rstrip("/"),
+            # Only for local or other servers. An address left over from one must never receive the key
+            # or the bills meant for OpenAI.
+            "base_url": (get_param(self.env, "base_url") or "").rstrip("/") if provider == "openai_compatible" else "",
             "effort": get_param(self.env, "effort", "medium"),
         }
 
@@ -211,8 +213,7 @@ class AiBillProvider(models.AbstractModel):
         body = {"model": cfg["model"], "messages": self._openai_messages(cfg, system, prompt, files, True)}
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "vendor_bill", "strict": True, "schema": schema}}
-        base = cfg["base_url"] or OPENAI_URL
-        data = self._post(base + "/chat/completions", {"Authorization": "Bearer " + cfg["api_key"]}, body)
+        data = self._post(OPENAI_URL + "/chat/completions", {"Authorization": "Bearer " + cfg["api_key"]}, body)
         return self._openai_text(data)
 
     def _call_openai_compatible(self, cfg, system, prompt, files, schema):
