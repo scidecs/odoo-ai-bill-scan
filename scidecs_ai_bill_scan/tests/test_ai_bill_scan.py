@@ -3,6 +3,7 @@ import base64
 import json
 from unittest.mock import patch
 
+from odoo import release
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
 
@@ -139,7 +140,7 @@ class TestAiBillScan(AccountTestInvoicingCommon):
     def test_05_credit_note_and_total_mismatch_warning(self):
         scan, _p = self._upload(anthropic_answer(bill(document_type="credit_note", total=9999.0)))
         self.assertEqual(scan.move_id.move_type, "in_refund")
-        self.assertIn("Total on the document", scan.warnings)
+        self.assertIn("Total on the document is 9,999.00 but the bill totals 3,540.00", scan.warnings)
 
     def test_06_openai_and_gemini(self):
         set_param(self.env, "provider", "openai")
@@ -185,6 +186,14 @@ class TestAiBillScan(AccountTestInvoicingCommon):
         set_param(self.env, "provider", "anthropic")
         set_param(self.env, "api_key", "test-key")
         set_param(self.env, "model", "")
+
+    def test_11_message_history_on_the_scan_form(self):
+        arch = self.env["ai.bill.scan"].get_view(view_type="form")["arch"]
+        if release.version_info[0] >= 18:
+            self.assertIn("<chatter", arch)
+            self.assertNotIn("oe_chatter", arch)
+        else:
+            self.assertIn("oe_chatter", arch)
 
     def test_10_json_parsing(self):
         self.assertEqual(ai_provider.parse_json('Here: {"a": 1} done'), {"a": 1})
