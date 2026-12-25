@@ -195,6 +195,18 @@ class TestAiBillScan(AccountTestInvoicingCommon):
         else:
             self.assertIn("oe_chatter", arch)
 
+    def test_12_saved_server_address_is_only_for_local_servers(self):
+        Settings = self.env["ai.bill.settings"]
+        ok = FakeResponse({"choices": [{"finish_reason": "stop", "message": {"content": "OK"}}]})
+        with patch.object(ai_provider.requests, "post", return_value=ok) as post:
+            Settings.create({"provider": "openai_compatible", "api_key": "", "base_url": "http://old-server:11434/v1/"}).action_test()
+            self.assertEqual(post.call_args[0][0], "http://old-server:11434/v1/chat/completions")
+            # The old address is still saved, but the OpenAI key must go to OpenAI only.
+            Settings.create({"provider": "openai", "api_key": "sk-secret"}).action_test()
+        self.assertEqual(ai_provider.get_param(self.env, "base_url"), "http://old-server:11434/v1/")
+        self.assertEqual(post.call_args[0][0], "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(post.call_args[1]["headers"]["Authorization"], "Bearer sk-secret")
+
     def test_10_json_parsing(self):
         self.assertEqual(ai_provider.parse_json('Here: {"a": 1} done'), {"a": 1})
         self.assertEqual(ai_provider.parse_json('```json\n{"a": 2}\n```'), {"a": 2})
