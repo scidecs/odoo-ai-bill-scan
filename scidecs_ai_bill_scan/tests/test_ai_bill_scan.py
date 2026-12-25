@@ -180,7 +180,7 @@ class TestAiBillScan(AccountTestInvoicingCommon):
         settings = self.env["ai.bill.settings"].create({"provider": "gemini", "api_key": "k2", "model": "gemini-x"})
         settings.action_save()
         self.assertEqual(self.env["ai.bill.provider"]._config()["model"], "gemini-x")
-        set_param(self.env, "api_key", "")
+        set_param(self.env, "api_key_gemini", "")
         scan, _p = self._upload(anthropic_answer(bill()))
         self.assertEqual(scan.state, "error")
         set_param(self.env, "provider", "anthropic")
@@ -206,6 +206,40 @@ class TestAiBillScan(AccountTestInvoicingCommon):
         self.assertEqual(ai_provider.get_param(self.env, "base_url"), "http://old-server:11434/v1/")
         self.assertEqual(post.call_args[0][0], "https://api.openai.com/v1/chat/completions")
         self.assertEqual(post.call_args[1]["headers"]["Authorization"], "Bearer sk-secret")
+
+    def test_13_each_provider_keeps_its_own_key(self):
+        """The key saved up to 1.0.4 stays with its provider and is never sent to another one."""
+        Settings = self.env["ai.bill.settings"]
+        set_param(self.env, "provider", "openai")
+        set_param(self.env, "api_key", "sk-openai")
+        self.assertEqual(self.env["ai.bill.provider"]._config()["api_key"], "sk-openai")
+        self.assertEqual(Settings.create({}).api_key, "sk-openai")
+
+        form = Settings.new({"provider": "openai", "api_key": "sk-openai"})
+        for provider in ("openai_compatible", "anthropic", "gemini"):
+            form.provider = provider
+            form._onchange_provider()
+            self.assertFalse(form.api_key)
+        form.provider = "openai"
+        form._onchange_provider()
+        self.assertEqual(form.api_key, "sk-openai")
+
+        ok = FakeResponse({"choices": [{"finish_reason": "stop", "message": {"content": "OK"}}]})
+        with patch.object(ai_provider.requests, "post", return_value=ok) as post:
+            Settings.create({"provider": "openai_compatible", "base_url": "http://local:11434/v1"}).action_test()
+            self.assertEqual(post.call_args[0][0], "http://local:11434/v1/chat/completions")
+            self.assertNotIn("sk-openai", str(post.call_args))
+            Settings.create({"provider": "openai_compatible", "api_key": "local-key", "base_url": "http://local:11434/v1"}).action_test()
+            self.assertEqual(post.call_args[1]["headers"]["Authorization"], "Bearer local-key")
+            Settings.create({"provider": "openai"}).action_test()
+            self.assertEqual(post.call_args[1]["headers"]["Authorization"], "Bearer sk-openai")
+        for provider in ("anthropic", "gemini"):
+            Settings.create({"provider": provider}).action_save()
+            self.assertFalse(self.env["ai.bill.provider"]._config()["api_key"])
+        # A key that was cleared stays cleared.
+        Settings.create({"provider": "openai", "api_key": ""}).action_save()
+        self.assertFalse(self.env["ai.bill.provider"]._config()["api_key"])
+        self.assertFalse(ai_provider.get_param(self.env, "api_key"))
 
     def test_10_json_parsing(self):
         self.assertEqual(ai_provider.parse_json('Here: {"a": 1} done'), {"a": 1})
