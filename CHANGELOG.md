@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4 (December 2026)
+
+- **Security fix for OpenAI users:** the *Server address* saved for a local or other server was also used
+  after switching to OpenAI, so the OpenAI key and the bills went to that old address. OpenAI is now always
+  called at api.openai.com, and the address field only shows for *Local or other*.
+- If you switched to OpenAI after using another server and did not trust that server with your key, replace
+  the key in your OpenAI account.
+- If you chose OpenAI on purpose with the address of a gateway or proxy, choose *Local or other* instead.
+
 ## 1.0.3 (December 2026)
 
 - New store page that describes every feature, says which AI providers have been tried with the real
