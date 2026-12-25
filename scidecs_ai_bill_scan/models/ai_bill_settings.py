@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models
 
-from .ai_provider import DEFAULT_MODELS, get_param, set_param, tr
+from .ai_provider import DEFAULT_MODELS, get_key, get_param, set_key, set_param, tr
 
 PROVIDERS = [
     ("anthropic", "Anthropic Claude"),
@@ -18,7 +18,9 @@ class AiBillSettings(models.TransientModel):
     _description = "AI Bill Scan settings"
 
     provider = fields.Selection(PROVIDERS, string="AI provider", required=True, default=lambda s: get_param(s.env, "provider", "anthropic"))
-    api_key = fields.Char("API key", default=lambda s: get_param(s.env, "api_key"))
+    api_key = fields.Char(
+        "API key", default=lambda s: get_key(s.env, get_param(s.env, "provider", "anthropic")),
+        help="Each provider has its own key. Switching the provider shows the key saved for that one.")
     model = fields.Char(
         "Model", default=lambda s: get_param(s.env, "model"),
         help="Leave empty for the default of the provider. Claude: claude-opus-5-5 (most accurate), "
@@ -46,9 +48,22 @@ class AiBillSettings(models.TransientModel):
         for rec in self:
             rec.default_model_hint = DEFAULT_MODELS.get(rec.provider or "", "")
 
+    @api.onchange("provider")
+    def _onchange_provider(self):
+        self.api_key = get_key(self.env, self.provider) if self.provider else False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # The default key is the one of the selected provider: never pair it with another provider.
+        vals_list = [
+            dict(vals, api_key=get_key(self.env, vals["provider"])) if vals.get("provider") and "api_key" not in vals else vals
+            for vals in vals_list]
+        return super().create(vals_list)
+
     def _store(self):
         self.ensure_one()
-        for key in ("provider", "api_key", "model", "base_url", "effort"):
+        set_key(self.env, self.provider, (self.api_key or "").strip())
+        for key in ("provider", "model", "base_url", "effort"):
             set_param(self.env, key, (self[key] or "").strip())
         set_param(self.env, "journal_id", str(self.journal_id.id or ""))
         set_param(self.env, "create_vendors", "1" if self.create_vendors else "0")
