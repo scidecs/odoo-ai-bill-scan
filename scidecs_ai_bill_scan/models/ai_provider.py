@@ -60,6 +60,26 @@ def set_param(env, key, value):
         icp.set_param(P + key, value or "")
 
 
+def get_key(env, provider):
+    """The key saved for this provider. Up to 1.0.4 there was one key for all of them: it belongs to the
+    provider that is still selected, and no other provider may get it."""
+    key = get_param(env, "api_key_" + provider)
+    if not key and provider == get_param(env, "provider", "anthropic"):
+        key = get_param(env, "api_key")
+    return key
+
+
+def set_key(env, provider, key):
+    """Save the key of one provider. Call it before the selected provider is changed."""
+    old = get_param(env, "api_key")
+    if old:
+        owner = get_param(env, "provider", "anthropic")
+        if not get_param(env, "api_key_" + owner):
+            set_param(env, "api_key_" + owner, old)
+        set_param(env, "api_key", "")
+    set_param(env, "api_key_" + provider, key)
+
+
 def parse_json(text):
     """JSON object from a model answer, also when it is wrapped in ``` fences or prose."""
     text = (text or "").strip()
@@ -83,7 +103,7 @@ class AiBillProvider(models.AbstractModel):
         provider = get_param(self.env, "provider", "anthropic")
         return {
             "provider": provider,
-            "api_key": get_param(self.env, "api_key"),
+            "api_key": get_key(self.env, provider),
             "model": get_param(self.env, "model") or DEFAULT_MODELS.get(provider, ""),
             # Only for local or other servers. An address left over from one must never receive the key
             # or the bills meant for OpenAI.
